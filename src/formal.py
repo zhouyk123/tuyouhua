@@ -28,11 +28,9 @@ def main():
     parser.add_argument("--micro",type=int,choices=(24,),required=True)
     parser.add_argument("--data",type=Path,required=True)
     parser.add_argument("--output",type=Path,required=True)
-    parser.add_argument("--steps",type=int,choices=(4400,),default=4400)
+    parser.add_argument("--steps",type=int,choices=(100,500,4400),default=4400)
     parser.add_argument("--save-model",action="store_true")
     args = parser.parse_args()
-    if args.steps < 120:
-        parser.error("--steps must be at least 120")
     rank = int(os.environ["LOCAL_RANK"])
     device = torch.device("cuda",rank)
     torch.cuda.set_device(device)
