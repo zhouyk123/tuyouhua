@@ -1,0 +1,14 @@
+data/
+runs/
+*.bin
+*.part
+*.pt
+*.pth
+*.safetensors
+*.log
+.env
+.venv/
+env-qwen/
+__pycache__/
+*.py[cod]
+.DS_Store
