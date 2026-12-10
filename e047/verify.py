@@ -1,4 +1,4 @@
-"""Replay a saved candidate's full validation and fixed training prefix on both ranks."""
+"""Replay a saved candidate's full validation and fixed training prefix on the original number of ranks."""
 import argparse
 import json
 import os
@@ -19,13 +19,14 @@ def verify(run):
     torch.cuda.set_device(rank)
     device=torch.device('cuda',rank)
     dist.init_process_group('nccl',device_id=device)
-    assert cfg['world_size']==dist.get_world_size()==2
+    world = dist.get_world_size()
+    assert cfg['world_size'] == world and world in (2, 4)
     ck=run/'checkpoints'
     def load(name):
         return torch.load(ck/name,map_location='cpu',mmap=True,weights_only=True)
     dense=load('dense.pt')
     owner=load(f'rows-rank{rank}.pt')
-    assert owner['step']==dense['step']==receipt['steps'] and owner['rank']==rank
+    assert owner['step']==dense['step']==receipt['steps'] and owner['rank']==rank and owner['world']==world
     core=DenseCore(cfg).to(device).eval()
     core.load_state_dict(dense['model'])
     if getattr(core,'fast_eval_ce',False):
@@ -47,18 +48,19 @@ def verify(run):
     length=cfg['validation_length']
     micro=cfg['validation_micro_batch']
     assert total==10420224 and length==2048
+    assert total % (world * length * micro) == 0
     result=dict(step=receipt['steps'],parameters=params,continuation_state_scalars=stored,targets_per_split=total)
     for split,name in [('val','fineweb_val_000000.bin'),('train_prefix','fineweb_train_000001.bin')]:
-        data=batches([Path(cfg['data'])/name],micro,length,rank,2,device)
+        data=batches([Path(cfg['data'])/name],micro,length,rank,world,device)
         nll=torch.zeros((),dtype=torch.float64,device=device)
-        for _ in range(total//(2*length*micro)):
+        for _ in range(total//(world*length*micro)):
             x,y=next(data)
             nll+=batch_loss(core,shards,x,y,cfg).double()*y.numel()
         dist.all_reduce(nll)
         result[split+'_loss']=nll.item()/total
     assert abs(result['val_loss']-receipt['val_loss'])<1e-5
     from memory import ngrams
-    x,y=next(batches([Path(cfg['data'])/'fineweb_train_000001.bin'],1,256,rank,2,device))
+    x,y=next(batches([Path(cfg['data'])/'fineweb_train_000001.bin'],1,256,rank,world,device))
     features=[s(k,v) for s,(k,v) in zip(shards,ngrams(x,cfg['eos'],cfg['rows']))]
     with torch.autocast('cuda', dtype=torch.bfloat16):
         logits=core(x,features)

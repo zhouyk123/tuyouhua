@@ -1,4 +1,4 @@
-"""Two-rank e001 smoke run. Execute with launch.py."""
+"""Single-node e047 training. Execute with launch.py."""
 import json
 import math
 import os
@@ -18,10 +18,10 @@ from memory import ngrams, RowAdam, RowShard, RowRMS
 from model import DenseCore
 
 
-def auxiliary_weights(tokens, points):
+def auxiliary_weights(progress, points):
     for (lo,a,b),(hi,c,d) in zip(points,points[1:]):
-        if tokens<hi:
-            t=(tokens-lo)/(hi-lo)
+        if progress<hi:
+            t=(progress-lo)/(hi-lo)
             return a+(c-a)*t, b+(d-b)*t
     return tuple(points[-1][1:])
 
@@ -91,12 +91,15 @@ def validate(core, shards, folder, cfg, rank, world, device):
 def train(run):
     setup_start = perf_counter()
     cfg = yaml.safe_load((run/'config.resolved.yaml').read_text())
+    obsolete = {'race_train_until_seconds', 'anneal_time_fraction', 'ema_time_fraction'}.intersection(cfg)
+    if obsolete:
+        raise ValueError(f'Replace wall-clock schedule fields {sorted(obsolete)} with steps, anneal_after and ema_start')
     rank = int(os.environ['LOCAL_RANK'])
     device = torch.device('cuda', rank)
     torch.cuda.set_device(device)
     dist.init_process_group('nccl', device_id=device)
     world = dist.get_world_size()
-    assert world == cfg['world_size'] == 2
+    assert world == cfg['world_size'] and world in (2, 4)
     group = dist.new_group(backend='nccl')
     torch.manual_seed(cfg['seed'])
     core = DenseCore(cfg).to(device)
@@ -240,21 +243,15 @@ def train(run):
     update_sizes = []
     trained_tokens = batches_consumed(initial_step,cfg)*stride//accum
     losses = []
-    budget = cfg.get('race_train_until_seconds', 0)
-    race_clock = 0.
-    time_limit = False
     for step in range(initial_step+1, cfg['steps']+1):
         tick = perf_counter()
-        if budget and (step-initial_step-1) % 16 == 0:
-            timing = torch.tensor(previous_wall + (tick-start) if rank==0 else 0., dtype=torch.float64, device=device)
-            dist.broadcast(timing, 0)
-            race_clock = timing.item()
-            time_limit = race_clock >= budget
         if step == cfg.get('full_windows_after', cfg['steps']) + 1:
             core.set_window_phase(step,cfg)
         if 'auxiliary_until' in cfg:
             core.auxiliary_weight = cfg['auxiliary_start_weight'] * max(0., 1-(step-1)/cfg['auxiliary_until'])
-        if 'auxiliary_token_points' in cfg:
+        if 'auxiliary_step_points' in cfg:
+            core.auxiliary_weight,core.auxiliary_second = auxiliary_weights(step-1,cfg['auxiliary_step_points'])
+        elif 'auxiliary_token_points' in cfg:
             core.auxiliary_weight,core.auxiliary_second = auxiliary_weights(trained_tokens,cfg['auxiliary_token_points'])
         if step > cfg.get('sample_until', cfg['steps']):
             core.sample_size = 0
@@ -269,7 +266,7 @@ def train(run):
             scope = nullcontext()
         with scope:
             avg = torch.zeros((), device=device)
-            primary_total = torch.zeros_like(avg) if 'auxiliary_until' in cfg or 'auxiliary_token_points' in cfg else None
+            primary_total = torch.zeros_like(avg) if any(key in cfg for key in ('auxiliary_until', 'auxiliary_step_points', 'auxiliary_token_points')) else None
             observed = []
             for part in range(accum):
                 x, y = next(data)
@@ -289,10 +286,6 @@ def train(run):
                     nll = core.primary_loss if core.primary_loss is not None else loss.detach()
                     primary_total += nll/accum
             factor = lr_factor(step, cfg)
-            if budget:
-                progress = min(1., race_clock / budget)
-                cooling = max(0., (progress-cfg['anneal_time_fraction']) / (1-cfg['anneal_time_fraction']))
-                factor = min(1., step/cfg['warmup']) * (1-(1-cfg['final_lr_fraction'])*cooling)
             if 'batch_lr_power' in cfg:
                 factor *= (repeats / cfg['final_batch_repeats']) ** cfg['batch_lr_power']
             muon.param_groups[0]['lr'] = cfg['muon_lr'] * factor
@@ -302,8 +295,7 @@ def train(run):
             adam.step()
             if observed:
                 core.continuations.observe(torch.cat([v[0] for v in observed]), torch.cat([v[1] for v in observed]))
-            use_average = (race_clock >= cfg['ema_time_fraction']*budget if budget and 'ema_time_fraction' in cfg
-                           else step >= cfg.get('ema_start', cfg['steps']+1))
+            use_average = step >= cfg.get('ema_start', cfg['steps']+1)
             if use_average and step % cfg['ema_every'] == 0:
                 if average:
                     torch._foreach_lerp_(list(average.values()), [p.detach() for p in named.values()], 1-cfg['ema_decay'])
@@ -341,7 +333,7 @@ def train(run):
             with (run/'metrics.jsonl').open('a') as f:
                 print(json.dumps(rec), file=f)
             print(f'step:{step}/{cfg["steps"]} train_loss:{mean_loss:.8f} seconds:{seconds:.4f}', flush=True)
-        if not time_limit and not validation_due(step, best, cfg):
+        if not validation_due(step, best, cfg):
             continue
         peaks = gather(memory_stats(device), world)
         if not train_peaks:
@@ -389,7 +381,7 @@ def train(run):
             print(f'validation_step:{step}/{cfg["steps"]} val_loss:{val:.10f} wall_clock_seconds:{elapsed:.4f}', flush=True)
         ddp.train()
         torch.cuda.reset_peak_memory_stats(device)
-        if time_limit or val <= cfg.get('stop_at_val_loss', -math.inf):
+        if val <= cfg.get('stop_at_val_loss', -math.inf):
             break
     checkpoints = []
     save_start = perf_counter()
@@ -423,7 +415,7 @@ def train(run):
              initial_step=initial_step, previous_wall_seconds=previous_wall,
              segment_wall_seconds=elapsed-previous_wall, setup_seconds=setup_seconds,
              checkpoint_seconds=perf_counter()-save_start,
-             stop_reason='target' if val <= cfg.get('stop_at_val_loss', -math.inf) else ('time_budget' if time_limit else 'step_limit'),
+             stop_reason='target' if val <= cfg.get('stop_at_val_loss', -math.inf) else 'step_limit',
              train_tokens=trained_tokens, tokens_per_step=update_sizes[-1], train_loss_first=losses[0],
              train_loss_last=losses[-1], first_step_seconds=durations[0],
              steady_mean_seconds=statistics.mean(steady), steady_median_seconds=statistics.median(steady),

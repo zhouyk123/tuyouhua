@@ -117,7 +117,7 @@ class DenseCore(nn.Module):
         self.adaptive_head = None
         if cfg.get('adaptive_cutoffs'):
             from adaptive_head import AdaptiveHead
-            assert not cfg.get('sample_size') and not cfg.get('auxiliary_start_weight') and not cfg.get('auxiliary_token_points')
+            assert not cfg.get('sample_size') and not cfg.get('auxiliary_start_weight') and not cfg.get('auxiliary_token_points') and not cfg.get('auxiliary_step_points')
             self.adaptive_head = AdaptiveHead(output_width, cfg['vocab'], cfg['adaptive_cutoffs'], cfg.get('logit_cap',0.))
         self.fast_residual = cfg.get('fast_residual', False)
         self.memory_readout = cfg.get('memory_readout', False)

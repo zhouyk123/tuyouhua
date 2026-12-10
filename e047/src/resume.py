@@ -33,7 +33,7 @@ def restore(parent, cfg, core, muon, adam, tables, paths, rank, world, device):
                 'attention_windows', 'matched_window', 'value_layers', 'normuon', 'document_attention',
                 'memory_readout', 'rotary_fraction', 'rotary_base', 'sample_size', 'fast_residual',
                 'align_training_rows', 'embed_lr', 'logit_cap', 'row_rms', 'specialized_lrs', 'table_beta1', 'head_beta1', 'bigram_readout',
-                'adaptive_cutoffs', 'continuation_rows', 'value_group_ids', 'trunk_fp8', 'align_max_gap', 'align_batches', 'average_rows', 'batch_stages', 'final_batch_repeats', 'full_windows_after', 'batch_lr_power', 'output_width', 'routed_layers', 'hash_experts', 'global_table_adam', 'table_beta2', 'table_eps', 'table_wd', 'zero_tables', 'continuation_orders', 'continuation_protect', 'auxiliary_token_points'):
+                'adaptive_cutoffs', 'continuation_rows', 'value_group_ids', 'trunk_fp8', 'align_max_gap', 'align_batches', 'average_rows', 'batch_stages', 'final_batch_repeats', 'full_windows_after', 'batch_lr_power', 'output_width', 'routed_layers', 'hash_experts', 'global_table_adam', 'table_beta2', 'table_eps', 'table_wd', 'zero_tables', 'continuation_orders', 'continuation_protect', 'auxiliary_token_points', 'auxiliary_step_points'):
         if cfg.get(key) != dense['config'].get(key):
             raise ValueError(f'Incompatible checkpoint setting {key}')
     core.load_state_dict(dense['model'], strict=True)

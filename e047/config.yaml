@@ -28,11 +28,11 @@ fast_residual: true
 sample_size: 0
 sample_until: 5200
 embed_lr: 0.19
-steps: 25000
+steps: 4400
 timing_skip: 20
 switch_after: 5450
 long_length: 2048
-anneal_after: 2400
+anneal_after: 2128
 final_lr_fraction: 0.01
 validation_length: 2048
 validation_micro_batch: 12
@@ -68,7 +68,7 @@ document_attention: true
 align_training_rows: true
 rotary_fraction: 0.5
 rotary_base: 1024
-ema_start: 3924
+ema_start: 2209
 ema_every: 4
 ema_decay: 0.97
 logit_cap: 15.0
@@ -76,9 +76,6 @@ muon_wd: 0.025
 embed_wd: 0.007
 head_wd: 0.01
 head_preflight: true
-race_train_until_seconds: 1183
-anneal_time_fraction: 0.39
-ema_time_fraction: 0.41
 average_rows: true
 align_max_gap: 1024
 align_batches: 13800
@@ -103,13 +100,19 @@ final_batch_repeats: 4
 batch_lr_power: 0.18
 full_windows_after: 1879
 first_validation_step: 3650
-auxiliary_token_points:
+auxiliary_step_points:
 - - 0
   - 0.5
   - 0.25
-- - 123207680
+- - 940
   - 0.3
   - 0.0
-- - 363757568
+- - 1879
+  - 0.06975888843481814
+  - 0.0
+- - 2092
+  - 0.0001225991009399241
+  - 0.0
+- - 2093
   - 0.0
   - 0.0
