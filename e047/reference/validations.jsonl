@@ -1,0 +1,3 @@
+{"step": 3650, "train_tokens": 772079616, "val_loss": 3.314988189148453, "validation_tokens": 10420224, "wall_clock_seconds": 944.8397470433265, "validation_seconds": 9.422051345929503, "segment_train_seconds": 935.417695697397}
+{"step": 3950, "train_tokens": 850722816, "val_loss": 3.2909087932334757, "validation_tokens": 10420224, "wall_clock_seconds": 1047.3007482551038, "validation_seconds": 9.354446087032557, "segment_train_seconds": 93.10655512474477}
+{"step": 4150, "train_tokens": 903151616, "val_loss": 3.276865796660477, "validation_tokens": 10420224, "wall_clock_seconds": 1118.843180032447, "validation_seconds": 9.364481378346682, "segment_train_seconds": 62.17795039899647}

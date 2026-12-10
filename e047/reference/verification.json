@@ -1,0 +1,9 @@
+{
+  "step": 4150,
+  "parameters": 1963155990,
+  "continuation_state_scalars": 0,
+  "targets_per_split": 10420224,
+  "val_loss": 3.276865796660477,
+  "train_prefix_loss": 3.2913073925477154,
+  "full_logits_nll_probe_max_difference": 0.0
+}

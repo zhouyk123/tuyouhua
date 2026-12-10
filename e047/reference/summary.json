@@ -1,0 +1,84 @@
+{
+  "status": "completed",
+  "parameters": 1963155990,
+  "steps": 4150,
+  "validation_weights": "dense_and_table_ema",
+  "initial_step": 0,
+  "previous_wall_seconds": 0.0,
+  "segment_wall_seconds": 1118.843180032447,
+  "setup_seconds": 9.906785871833563,
+  "checkpoint_seconds": 78.63677205517888,
+  "stop_reason": "target",
+  "train_tokens": 903151616,
+  "tokens_per_step": 262144,
+  "train_loss_first": 10.68166732788086,
+  "train_loss_last": 3.2619099617004395,
+  "first_step_seconds": 2.0824781451374292,
+  "steady_mean_seconds": 0.2612132981532314,
+  "steady_median_seconds": 0.305263745598495,
+  "steady_tokens_per_second": 834743.2883364086,
+  "train_elapsed_seconds": 1090.7022012211382,
+  "validation_seconds": 28.14097881130874,
+  "validations": [
+    {
+      "step": 3650,
+      "train_tokens": 772079616,
+      "val_loss": 3.314988189148453,
+      "validation_tokens": 10420224,
+      "wall_clock_seconds": 944.8397470433265,
+      "validation_seconds": 9.422051345929503,
+      "segment_train_seconds": 935.417695697397
+    },
+    {
+      "step": 3950,
+      "train_tokens": 850722816,
+      "val_loss": 3.2909087932334757,
+      "validation_tokens": 10420224,
+      "wall_clock_seconds": 1047.3007482551038,
+      "validation_seconds": 9.354446087032557,
+      "segment_train_seconds": 93.10655512474477
+    },
+    {
+      "step": 4150,
+      "train_tokens": 903151616,
+      "val_loss": 3.276865796660477,
+      "validation_tokens": 10420224,
+      "wall_clock_seconds": 1118.843180032447,
+      "validation_seconds": 9.364481378346682,
+      "segment_train_seconds": 62.17795039899647
+    }
+  ],
+  "validation_tokens": 10420224,
+  "val_loss": 3.276865796660477,
+  "wall_clock_seconds": 1118.843180032447,
+  "first_qualifying_seconds": 1118.843180032447,
+  "checkpoints": [
+    "checkpoints/dense.pt",
+    "checkpoints/rows-rank0.pt",
+    "checkpoints/rows-rank1.pt"
+  ],
+  "train_peaks": [
+    {
+      "rank": 0,
+      "allocated_bytes": 51940790272,
+      "reserved_bytes": 65559068672
+    },
+    {
+      "rank": 1,
+      "allocated_bytes": 51940549120,
+      "reserved_bytes": 65714257920
+    }
+  ],
+  "validation_peaks": [
+    {
+      "rank": 0,
+      "allocated_bytes": 21147167744,
+      "reserved_bytes": 65559068672
+    },
+    {
+      "rank": 1,
+      "allocated_bytes": 21148567040,
+      "reserved_bytes": 65714257920
+    }
+  ]
+}
