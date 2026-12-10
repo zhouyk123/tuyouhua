@@ -1,0 +1,3 @@
+此实验以 KellerJordan/modded-nanogpt 的 MIT 授权 track_1_short 为基础，源提交为 4ea6b937337a4889b8cfe3f38a93d120048d8f71，保留 LICENSE。结构、ANVIL、融合算子、分片请求预取与 CUDA Graph 来自公开实现。sub3 提供 4×H200 的对照。这里改为双卡半全局批量、2,162,688 行分片表、单目标训练、本机原生 CUDA 二进制、固定行边界与原词表验证。编译使用合成数据，正式计时覆盖从首批训练数据到完整验证结束。复测直接读取原始验证分片并独立收集完整稀疏表。
+
+上游固定版本见 [KellerJordan/modded-nanogpt](https://github.com/KellerJordan/modded-nanogpt/tree/4ea6b937337a4889b8cfe3f38a93d120048d8f71)。独立分发的 FA3 二进制及其许可见 [devenpzak/flash-attn3-12864](https://huggingface.co/devenpzak/flash-attn3-12864/tree/64c1e6d1f2780e7931839f41426ddcdb564a7cb9)。仓库中的 src 保留达标运行的训练、模型、算子和复测源码。外层 launch.py 提供仓库相对路径和达标配方默认值。

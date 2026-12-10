@@ -1,0 +1,5 @@
+{
+  "estimated_preparation_seconds": 283.4969899143219,
+  "observed_through_step": 3503,
+  "method": "training.txt mtime minus reported continuous elapsed minus launcher directory creation timestamp"
+}

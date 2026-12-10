@@ -1,0 +1,56 @@
+{
+  "step": 3972,
+  "train_tokens": 542572544,
+  "val_loss": 3.2689231420824054,
+  "seconds": 279.87479837983847,
+  "parameters": 1961377267,
+  "targets": 10420224,
+  "peak_gib": 35.25071144104004,
+  "wall_clock_seconds": 279.87479837983847,
+  "validation_tokens": 10420224,
+  "peak_allocated_gib_rank0": 35.25071144104004,
+  "validations": [
+    {
+      "step": 3610,
+      "train_tokens": 481689600,
+      "val_loss": 3.3400059303157645,
+      "seconds": 237.3427037652582,
+      "parameters": 1961377267,
+      "targets": 10420224,
+      "peak_gib": 35.25071144104004
+    },
+    {
+      "step": 3820,
+      "train_tokens": 519634944,
+      "val_loss": 3.3055879872200955,
+      "seconds": 260.63827774114907,
+      "parameters": 1961377267,
+      "targets": 10420224,
+      "peak_gib": 35.25071144104004
+    },
+    {
+      "step": 3932,
+      "train_tokens": 537985024,
+      "val_loss": 3.292486364366426,
+      "seconds": 274.13409358263016,
+      "parameters": 1961377267,
+      "targets": 10420224,
+      "peak_gib": 35.25071144104004
+    },
+    {
+      "step": 3972,
+      "train_tokens": 542572544,
+      "val_loss": 3.2689231420824054,
+      "seconds": 279.87479837983847,
+      "parameters": 1961377267,
+      "targets": 10420224,
+      "peak_gib": 35.25071144104004
+    }
+  ],
+  "estimated_preparation_seconds": 283.4969899143219,
+  "train_loss_first": 9.236265182495117,
+  "train_loss_last": 3.329242706298828,
+  "seed": 42,
+  "gpu": "2 x NVIDIA L20Z",
+  "main_steps": 3900
+}
