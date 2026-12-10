@@ -1,0 +1,10 @@
+{
+  "step": 2500,
+  "train_tokens": 652738560,
+  "val_loss": 3.279128018415199,
+  "wall_clock_seconds": 569.4891118910164,
+  "validation_tokens": 10420224,
+  "parameters": 1823818890,
+  "validation_seconds": 3.677730567753315,
+  "peak_allocated_gib": 54.3475136756897
+}

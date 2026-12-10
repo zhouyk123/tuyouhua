@@ -1,0 +1,23 @@
+{
+  "parameters": 1823818890,
+  "gpus": 2,
+  "gpu": "NVIDIA L20Z",
+  "seed": 42,
+  "validation_tokens": 10420224,
+  "vocab": 50257,
+  "trigram_rows": 10000000,
+  "trigram_dim": 128,
+  "data": "/prodcpfs/user/zhouyukai/test/tuyouhua/data/fineweb10B-gpt2",
+  "init": "random",
+  "train_files": "/prodcpfs/user/zhouyukai/test/tuyouhua/data/fineweb10B-gpt2/fineweb_train_*.bin",
+  "val_file": "/prodcpfs/user/zhouyukai/test/tuyouhua/data/fineweb10B-gpt2/fineweb_val_000000.bin",
+  "setup_seconds": 84.00634498521686,
+  "sample_cutoff_steps": 1260,
+  "compiled": true,
+  "flash_attention": 3,
+  "ema_start_fraction": 0.72,
+  "ema_every": 4,
+  "ema_decay": 0.9,
+  "main_steps": 2520,
+  "accumulation": 2
+}
