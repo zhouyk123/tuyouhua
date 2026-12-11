@@ -1,0 +1,16 @@
+{
+  "run_id": "20261211-153012-187230",
+  "hardware": "2 x NVIDIA L20Z",
+  "step": 710,
+  "targets": 10000000,
+  "val_loss": 3.278784630804486,
+  "wall_clock_seconds": 30.749626358971,
+  "independent_replay_loss": 3.2787856354854132,
+  "validation_shard_sha256": "5b95c8e0966f0861685b307b23dc5ae42b228ef74b28cb499784ae021f201640",
+  "checkpoint_sha256": {
+    "model/dense.pt": "bbdc23d098c105746fad69239197f1ca7f4545a528e715aaffa89e24d3d41925",
+    "model/ngram-00.pt": "fef86287c492c7717fd9b0ba299796737904a312e6f5129c57a361c7c271817c",
+    "model/ngram-01.pt": "2cc6873c407d42a480113fd42109cb48cbef8ddcf845ca1221938db5473a9cd7",
+    "fit-state.pt": "3716bde4709044ffdab750dbe40f5f4d5779d0d2a08db9ab9b6fba160a11b62e"
+  }
+}
