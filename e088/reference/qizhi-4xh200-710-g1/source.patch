@@ -1,0 +1,260 @@
+--- a/e088/src/track_1_short/host_rows.py
++++ b/e088/src/track_1_short/host_rows.py
+@@ -25,8 +25,8 @@
+ def normalized_rows(tokens, classes, channel_rows, *, striped=False):
+     if tokens.ndim != 1:
+         raise ValueError("Expected a flat token sequence")
+-    if striped and channel_rows % 2:
+-        raise ValueError("Each n-gram channel must divide evenly across two ranks")
++    if striped and channel_rows % 4:
++        raise ValueError("Each n-gram channel must divide evenly across four ranks")
+     tokens = tokens.to(device="cpu", dtype=torch.int32).contiguous()
+     assert classes.device.type == "cpu" and classes.is_contiguous() and classes.dtype == torch.int32
+     result = torch.empty(tokens.numel() * 2, dtype=torch.int32, device="cpu")
+--- a/e088/src/track_1_short/course.py
++++ b/e088/src/track_1_short/course.py
+@@ -108,7 +108,7 @@
+                       count_shards=int(os.environ.get("AI_COUNT_SHARDS", "103")),
+                       lower_shards=int(os.environ.get("AI_LOW_SHARDS", "12")),
+                       build_threads=int(os.environ.get("AI_BUILD_THREADS", "24")),
+-                      ngram_row_layout="striped-two" if os.environ.get("COURSE_NGRAM_STRIPED") == "1" else "contiguous",
++                      ngram_row_layout="striped-four" if os.environ.get("COURSE_NGRAM_STRIPED") == "1" else "contiguous",
+                       corpus_max_order=int(os.environ.get("AI_MAX_CORPUS_ORDER", "8")),
+                       parameters=param_counts, env=describe(), files=files)
+         (d / "config.json").write_text(json.dumps(config, indent=1, default=str))
+--- a/e088/src/track_1_short/sampled_softmax.py
++++ b/e088/src/track_1_short/sampled_softmax.py
+@@ -65,8 +65,8 @@
+ if int(os.environ.get("WORLD_SIZE", "8")) == 2:
+     # With 65,536 tokens per rank, retain every positive target, then add shared negatives.
+     CANDIDATES_BY_STAGE = {0: (18432,), 1: (18432,), 2: (20480, 20480, 28672)}
+-    if os.environ.get("COURSE_TRAIN_SAMPLER") == "compact-dual":
+-        CANDIDATES_BY_STAGE = {0: (10240,), 1: (10240,), 2: (12288, 12288, 18432)}
++if int(os.environ.get("WORLD_SIZE", "8")) in (2, 4) and os.environ.get("COURSE_TRAIN_SAMPLER") == "compact-dual":
++    CANDIDATES_BY_STAGE = {0: (10240,), 1: (10240,), 2: (12288, 12288, 18432)}
+ ALL_CANDIDATE_COUNTS = tuple(sorted({p for counts in CANDIDATES_BY_STAGE.values() for p in counts}))
+ # Coprime with the vocabulary, so k * stride mod V is a permutation (record #360).
+ NEGATIVE_STRIDE = 20011
+@@ -310,51 +310,21 @@
+ 
+ @dataclass(slots=True)
+ class CandidateGroups:
+-    halves: tuple[SampledLoss, SampledLoss]
++    halves: tuple[SampledLoss]
+ 
+     @property
+     def rows(self):
+         return self.halves[0].rows
+ 
+ 
+-class GroupedSampler:
+-    """Two candidate pools per rank; the trunk still sees the full batch."""
++class GroupedSampler(SampledSoftmax):
++    """One shared candidate pool for all local targets."""
+     def __init__(self, schedule, vocab_size, model_dim, max_rows, rank, world_size, device):
+-        self.halves = tuple(SampledSoftmax(schedule, vocab_size, model_dim, max_rows // 2,
+-                                           rank * 2 + half, world_size * 2, device)
+-                            for half in range(2))
+-        first, second = self.halves
+-        self.counts = first.counts
+-        self.groups = {p: CandidateGroups((first.loss_inputs[p], second.loss_inputs[p]))
+-                       for p in first.loss_inputs}
+-
+-    def count_change_steps(self):
+-        return self.halves[0].count_change_steps()
+-
+-    def assert_warmup_covers(self, steps):
+-        self.halves[0].assert_warmup_covers(steps)
+-
+-    def reset(self):
+-        for sampler in self.halves:
+-            sampler.reset()
+-
+-    def set_prefix_table(self, table):
+-        for sampler in self.halves:
+-            sampler.set_prefix_table(table)
+-
+-    def prefetch(self, step, targets):
+-        for sampler, group in zip(self.halves, targets.chunk(2)):
+-            sampler.prefetch(step, group)
+-
+-    def upload(self, step, targets):
+-        for sampler, group in zip(self.halves, targets.chunk(2)):
+-            sampler.upload(step, group)
++        assert world_size == 4
++        super().__init__(schedule, vocab_size, model_dim, max_rows, rank, world_size, device)
++        self.groups = {width: CandidateGroups((pool,)) for width, pool in self.loss_inputs.items()}
++        print(f"candidate groups: rank={rank} local=1 global={world_size}", flush=True)
+ 
+     def gather(self, step, weights):
+-        for sampler in self.halves:
+-            sampler.gather(step, weights)
+-        return self.groups.get(self.counts[step])
+-
+-    def mark_readers_done(self):
+-        for sampler in self.halves:
+-            sampler.mark_readers_done()
++        pool = super().gather(step, weights)
++        return None if pool is None else self.groups[self.counts[step]]
+--- a/e088/src/track_1_short/model/gpt.py
++++ b/e088/src/track_1_short/model/gpt.py
+@@ -900,7 +900,7 @@
+         gate = self.copy_gate_lambda.expand(xf.size(0))  # (unused by the kernel without EXT_GATE)
+         a_sink = a_sink * self.copy_sink_lambda
+         if self.training and sampled_loss is not None:
+-            group_size = xf.size(0) // 2
++            group_size = xf.size(0) // len(sampled_loss.halves)
+             losses = []
+             for i, pool in enumerate(sampled_loss.halves):
+                 part = slice(i * group_size, (i + 1) * group_size)
+--- a/e088/src/track_1_short/config.py
++++ b/e088/src/track_1_short/config.py
+@@ -21,7 +21,7 @@
+     # Storage geometry includes tail padding. The official NLL scores exactly the first 10,000,000 real targets.
+     val_tokens: int = 10_420_224
+     # batch sizes: 12 validation batches of 868,352 tokens (217,088 per rank on 4 GPUs)
+-    val_batch_size: int = 10_420_224 // 24
++    val_batch_size: int = 10_420_224 // 12
+     # schedule: the base step count of the main stages (SCHEDULE_GROWTH_STEPS are added on top), then
+     # the extension stage. The override is for step-count sweeps (record #360's KX_STEPS).
+     num_scheduled_iterations: int = int(os.environ.get("NUM_SCHEDULED_ITERATIONS", "715"))
+--- a/e088/src/track_1_short/distributed.py
++++ b/e088/src/track_1_short/distributed.py
+@@ -26,7 +26,7 @@
+     world_size = int(os.environ["WORLD_SIZE"])
+     # One microbatch per step on every rank (the sampled softmax and the sparse row exchanges need it);
+     # on 4 GPUs each rank takes twice the per-rank tokens of the 8-GPU record, same global batch.
+-    assert world_size == 2, f"expected 2 GPUs, got world_size={world_size}"
++    assert world_size == 4, f"expected 4 GPUs, got world_size={world_size}"
+     assert torch.cuda.is_available()
+     device = torch.device("cuda", int(os.environ["LOCAL_RANK"]))
+     torch.cuda.set_device(device)
+--- a/e088/src/track_1_short/ngram_rows.cpp
++++ b/e088/src/track_1_short/ngram_rows.cpp
+@@ -10,10 +10,10 @@
+ // Striping keeps both context lengths on every owner, as in the public run-1281 layout.
+ static inline int32_t physical_row(int32_t row_id, bool trigram) {
+     if constexpr (STRIPED_ROWS) {
+-        constexpr int32_t rows_per_channel_per_rank = CHANNEL_ROWS / 2;
+-        const int32_t rank = row_id % 2;
++        constexpr int32_t rows_per_channel_per_rank = CHANNEL_ROWS / 4;
++        const int32_t rank = row_id % 4;
+         const int32_t channel_offset = trigram ? rows_per_channel_per_rank : 0;
+-        return rank * CHANNEL_ROWS + channel_offset + row_id / 2;
++        return rank * (2 * rows_per_channel_per_rank) + channel_offset + row_id / 4;
+     }
+     return row_id + (trigram ? CHANNEL_ROWS : 0);
+ }
+--- a/e088/src/launch.py
++++ b/e088/src/launch.py
+@@ -17,7 +17,7 @@
+ for key,value in recipe.items():
+     env.setdefault(key,value)
+ cache = Path.home()/".cache/tuyouhua"
+-env.setdefault("CUDA_VISIBLE_DEVICES","0,1")
++env.setdefault("CUDA_VISIBLE_DEVICES","0,1,2,3")
+ env.setdefault("OMP_NUM_THREADS","4")
+ env.setdefault("TORCHINDUCTOR_COMPILE_THREADS","4")
+ env.setdefault("TIKTOKEN_CACHE_DIR","/tmp/data-gym-cache")
+@@ -25,10 +25,10 @@
+            PYTHONPATH=f"{cache}/anvil-fa3:"+env.get("PYTHONPATH",""),
+            OUT_DIR=str(run),DATA_PATH=str(data),TRAIN_FILES=str(data/"fineweb_train_*.bin"),VAL_FILES=str(data/"fineweb_val_000000.bin"),
+            PYTHONUNBUFFERED="1",NCCL_DEBUG="WARN")
+-(run/"config.json").write_text(json.dumps({k:env[k] for k in [*recipe,"TRAIN_FILES","VAL_FILES"]}|{"world_size":2},indent=2))
++(run/"config.json").write_text(json.dumps({k:env[k] for k in [*recipe,"TRAIN_FILES","VAL_FILES"]}|{"world_size":4},indent=2))
+ print(run, flush=True)
+ with (run/"console.txt").open("w") as out:
+-    proc=subprocess.run([sys.executable,"-m","torch.distributed.run","--standalone","--nproc-per-node=2",str(run/"source/train_gpt.py")],
++    proc=subprocess.run([sys.executable,"-m","torch.distributed.run","--standalone","--nproc-per-node=4",str(run/"source/train_gpt.py")],
+                         cwd=run,env=env,stdout=out,stderr=subprocess.STDOUT)
+ (run/"exit-code.txt").write_text(str(proc.returncode)+"\n")
+ raise SystemExit(proc.returncode)
+--- a/e088/src/infer.py
++++ b/e088/src/infer.py
+@@ -397,14 +397,14 @@
+     if "mlp_hidden_dim" in cfg:
+         os.environ["MLP_HIDDEN_DIM"] = str(cfg["mlp_hidden_dim"])
+     row_layout = cfg.get("ngram_row_layout", "contiguous")
+-    if row_layout not in ("contiguous", "striped-two"):
++    if row_layout not in ("contiguous", "striped-four"):
+         raise ValueError(f"Unrecognized n-gram row layout: {row_layout}")
+     max_corpus_order = int(cfg.get("corpus_max_order", 8))
+     os.environ.update(HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1", PYTHONDONTWRITEBYTECODE="1",
+                       RANK="0", LOCAL_RANK="0", WORLD_SIZE="1", LOCAL_WORLD_SIZE="1",
+                       MODEL_DIM=str(cfg["model_dim"]), NGRAM_ROWS=str(cfg["parameters"]["ngram_rows"]),
+                       NGRAM_DIM=str(cfg["parameters"]["ngram_dim"]), CPLM="1", CANON_MASK=str(int(cfg.get("canonical_pair_prior", False))), STAGE_SHIFT="0",
+-                      COURSE_NGRAM_STRIPED=str(int(row_layout == "striped-two")), AI_MAX_CORPUS_ORDER=str(max_corpus_order),
++                      COURSE_NGRAM_STRIPED=str(int(row_layout == "striped-four")), AI_MAX_CORPUS_ORDER=str(max_corpus_order),
+                       NUM_SCHEDULED_ITERATIONS=str(cfg["total_steps"] - 10),
+                       TIKTOKEN_CACHE_DIR=os.environ.get("TIKTOKEN_CACHE_DIR", str(directory / "tokenizer")))
+     import torch
+--- /dev/null
++++ b/e088/src/qizhi_start.sh
+@@ -0,0 +1,20 @@
++#!/usr/bin/env bash
++set -eo pipefail
++recipe=$(cd "$(dirname "$0")/.." && pwd)
++base=$(cd "$recipe/.." && pwd)
++source "$base/e054-env/activate.sh"
++export OMP_NUM_THREADS=4 TORCHINDUCTOR_COMPILE_THREADS=4
++export TORCHINDUCTOR_CACHE_DIR="$base/e088-inductor" TRITON_CACHE_DIR="$base/e088-triton"
++export DATA_PATH="$base/../../public/fineweb10B"
++export RUN_DIR="$base/runs/e088-7b71667-4gpu-$1"
++cd "$recipe"
++PYTHONPATH="$recipe/src:$PYTHONPATH" python3.12 -c 'import torch,exact_match,anvil_fa3,tiktoken; assert torch.cuda.device_count()==4; tiktoken.get_encoding("gpt2"); print(torch.__version__,torch.cuda.device_count(),flush=True)'
++if ! mkdir claim; then test -d claim && exit 0; exit 1; fi
++echo "$1" > claim/job
++python3.12 launch.py
++if test -f "$RUN_DIR/model/dense.pt"; then
++    mkdir -p "$RUN_DIR/model/tokenizer"
++    cp "$TIKTOKEN_CACHE_DIR"/* "$RUN_DIR/model/tokenizer/"
++    CUDA_VISIBLE_DEVICES=0 python3.12 "$RUN_DIR/source/infer.py" --model-dir "$RUN_DIR/model" --data "$DATA_PATH" --val-file "$DATA_PATH/fineweb_val_000000.bin" --prompt "Once upon a time" --max-new-tokens 1 --report "$RUN_DIR/replay.json"
++    python3.12 course_log.py "$RUN_DIR" "$RUN_DIR/submission/training.txt"
++fi
+--- a/e088/launch.py
++++ b/e088/launch.py
+@@ -24,7 +24,7 @@
+ for key,value in recipe.items():
+     env.setdefault(key,value)
+ cache = Path.home()/".cache/tuyouhua"
+-env.setdefault("CUDA_VISIBLE_DEVICES","0,1")
++env.setdefault("CUDA_VISIBLE_DEVICES","0,1,2,3")
+ env.setdefault("OMP_NUM_THREADS","4")
+ env.setdefault("TORCHINDUCTOR_COMPILE_THREADS","4")
+ env.setdefault("TIKTOKEN_CACHE_DIR","/tmp/data-gym-cache")
+@@ -32,10 +32,10 @@
+            PYTHONPATH=f"{cache}/anvil-fa3:"+env.get("PYTHONPATH",""),
+            OUT_DIR=str(run),DATA_PATH=str(data),TRAIN_FILES=str(data/"fineweb_train_*.bin"),VAL_FILES=str(data/"fineweb_val_000000.bin"),
+            PYTHONUNBUFFERED="1",NCCL_DEBUG="WARN")
+-(run/"config.json").write_text(json.dumps({k:env[k] for k in [*recipe,"TRAIN_FILES","VAL_FILES"]}|{"world_size":2},indent=2))
++(run/"config.json").write_text(json.dumps({k:env[k] for k in [*recipe,"TRAIN_FILES","VAL_FILES"]}|{"world_size":4},indent=2))
+ print(run, flush=True)
+ with (run/"console.txt").open("w") as out:
+-    proc=subprocess.run([sys.executable,"-m","torch.distributed.run","--standalone","--nproc-per-node=2",str(run/"source/train_gpt.py")],
++    proc=subprocess.run([sys.executable,"-m","torch.distributed.run","--standalone","--nproc-per-node=4",str(run/"source/train_gpt.py")],
+                         cwd=run,env=env,stdout=out,stderr=subprocess.STDOUT)
+ (run/"exit-code.txt").write_text(str(proc.returncode)+"\n")
+ raise SystemExit(proc.returncode)
+--- a/e088/course_log.py
++++ b/e088/course_log.py
+@@ -29,7 +29,7 @@
+         if not match or int(match[1]) != len(loss_values)+1 or int(match[2]) != val["step"]:
+             raise ValueError(line)
+         loss_values.append(float(match[3]))
+-    model = "512-wide CPLM with learned copy/sink, two-owner sharded n-grams and train-only retrieval; local adaptation of sub7 with sub6 training kernels and a GPT-2 canonical pair prior with lexical regularization and two shared-negative groups per rank"
++    model = "512-wide CPLM with learned copy/sink, four-owner sharded n-grams and train-only retrieval; local adaptation of sub7 with sub6 training kernels and a GPT-2 canonical pair prior with lexical regularization and one shared-negative group per rank"
+     data = "Course GPT-2 FineWeb10B training shards; online retrieval uses earlier training steps; static counts exclude neural training shards"
+     seconds = val["wall_clock_seconds"]
+     if val["targets"] != 10_000_000 or verified["targets"] != val["targets"] or not val["val_loss"] < 3.28:
+@@ -52,9 +52,9 @@
+     params["fitted_tensors"] = {key:sum(t.numel() for t in item) if isinstance(item,(tuple,list)) else item.numel()
+                                 for key,item in state.items() if isinstance(item,(tuple,list,torch.Tensor))}
+     prep = dict(tokenizer="GPT-2", validation_file="fineweb_val_000000.bin", order="original", next_token_targets=10000000)
+-    hardware = "双 L20Z" if gpu.count("NVIDIA L20Z") == 2 else "双卡"
++    hardware = "4×H200"
+     lines = [f"Title: e088 {hardware} 预训练竞速", "Description:",f"  Model: {model}",f"  Data: {data}",
+-             f"  Params: From random initialization, two GPUs, {val['step']} scheduled steps.",
++             f"  Params: From random initialization, four GPUs, {val['step']} scheduled steps.",
+              "Dataset: Course FineWeb10B","Preprocess: "+encode(prep),"Architecture: "+model,"Parameters: "+encode(params),
+              "","[nvidia-smi]",gpu,"","[Code]"]
+     exts = {".py",".cpp",".rs",".toml",".lock",".sh",".json",".sha256",".md"}

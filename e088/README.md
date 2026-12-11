@@ -38,3 +38,7 @@ CUDA_VISIBLE_DEVICES=0 python "$RUN_DIR/source/infer.py" \
   --prompt "Once upon a time" --max-new-tokens 1 --report "$RUN_DIR/replay.json"
 python e088/course_log.py "$RUN_DIR" "$RUN_DIR/submission/training.txt"
 ```
+
+## 启智四卡对照
+
+4 × H200、每卡一组、全局四组的第 710 步 val loss 为 **3.288582439**，正式开训至验证结束耗时 **20.579620 秒**，未达到 3.28。[三组实测对照、差异分析与四卡源码补丁](reference/qizhi-4xh200-710-g1/README.md)
