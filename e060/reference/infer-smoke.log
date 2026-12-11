@@ -1,0 +1,4 @@
+[Gloo] Rank 1 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+[Gloo] Rank 0 is connected to 1 peer ranks. Expected number of connected peer ranks is : 1
+NCCL version 2.27.5+cuda12.9
+Once upon a time, there was a time when the entire surface

@@ -1,0 +1,13 @@
+{
+  "main_steps": 1536,
+  "seed": 42,
+  "checks": "",
+  "data": "/prodcpfs/user/zhouyukai/test/tuyouhua/data/fineweb10B-gpt2",
+  "retrieval_shards": 103,
+  "retrieval_bits": 25,
+  "early_mtp": false,
+  "gpus": 2,
+  "start": "random",
+  "warmup": "synthetic",
+  "validation_tokens": 10000000
+}

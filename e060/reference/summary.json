@@ -1,0 +1,58 @@
+{
+  "run": "20261211-100620-954065",
+  "hardware": "2 x NVIDIA L20Z",
+  "seed": 42,
+  "validation": {
+    "step": 1608,
+    "train_tokens": 220659712,
+    "val_loss": 3.2781740862909987,
+    "seconds": 114.33854755572975,
+    "parameters": 1961377267,
+    "targets": 10000000,
+    "neural_only_loss": 3.4333408162389376,
+    "hit_rate": 0.3366881,
+    "matched_base_nll": 3.2600704574473514,
+    "matched_mixed_nll": 2.799208520396596,
+    "peak_gib": 35.24845027923584
+  },
+  "verification": {
+    "step": 1608,
+    "val_loss": 3.2781774959098304,
+    "targets": 10000000,
+    "delta": 3.4096188317178644e-06
+  },
+  "warmup_seconds": 164.48038714192808,
+  "index_build_seconds": 48.21549607254565,
+  "index_shards": 103,
+  "training_end_seconds": 109.4253,
+  "validation_tail_seconds": 4.913247555729754,
+  "saved_seconds": 61.45901804789901,
+  "stage_training_rates": [
+    {
+      "start": 1,
+      "end": 439,
+      "ms_per_step": 32.216
+    },
+    {
+      "start": 440,
+      "end": 932,
+      "ms_per_step": 62.972
+    },
+    {
+      "start": 933,
+      "end": 1496,
+      "ms_per_step": 95.256
+    },
+    {
+      "start": 1497,
+      "end": 1588,
+      "ms_per_step": 93.88
+    },
+    {
+      "start": 1589,
+      "end": 1608,
+      "ms_per_step": 42.82
+    }
+  ],
+  "generation_smoke": "Once upon a time, there was a time when the entire surface"
+}

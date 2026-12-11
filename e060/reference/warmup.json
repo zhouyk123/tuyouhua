@@ -1,0 +1,17 @@
+{
+  "seconds": 164.48038714192808,
+  "data": "synthetic token IDs, rank-local generator",
+  "graph_capture_steps": 25,
+  "validation_warmup": "synthetic forward under no_grad",
+  "restored": [
+    "model parameters and buffers",
+    "cleared gradients",
+    "optimizer and ANVIL banks",
+    "training schedule and YaRN",
+    "n-gram shard and sparse Adam",
+    "value embedding pull state",
+    "sampled softmax state",
+    "FP8 copies from restored weights",
+    "PyTorch CPU and local CUDA RNG"
+  ]
+}

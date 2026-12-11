@@ -1,0 +1,1 @@
+{"step": 1608, "train_tokens": 220659712, "val_loss": 3.2781740862909987, "seconds": 114.33854755572975, "parameters": 1961377267, "targets": 10000000, "neural_only_loss": 3.4333408162389376, "hit_rate": 0.3366881, "matched_base_nll": 3.2600704574473514, "matched_mixed_nll": 2.799208520396596, "peak_gib": 35.24845027923584}
