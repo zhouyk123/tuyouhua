@@ -1,0 +1,31 @@
+{
+  "data": "synthetic tokens for graph capture with zero retrieval hints; synthetic random GPT-2 IDs for no-grad evaluation; synthetic tokens for count-kernel and final mixture compilation",
+  "seconds": 211.61324835568666,
+  "training_graph_steps": 25,
+  "count_allocation_and_warmup_seconds": 0.3112376406788826,
+  "total_setup_and_warmup_seconds": 218.12530409358442,
+  "reset_checks_per_rank": [
+    {
+      "model_state_entries": 28,
+      "optimizer_state_entries": 81,
+      "sparse_table_and_moments_zero": true,
+      "rank": 0
+    },
+    {
+      "model_state_entries": 28,
+      "optimizer_state_entries": 81,
+      "sparse_table_and_moments_zero": true,
+      "rank": 1
+    }
+  ],
+  "warmup_learning_rate_multiplier": 0.05,
+  "formal_learning_rate_multiplier": 1.0,
+  "independent_capture_weight_resets": 26,
+  "restored": [
+    "model and optimizer",
+    "gradient buffers, n-gram shard and sparse Adam",
+    "YaRN, schedule and embedding replica",
+    "sampled softmax state, FP8 snapshots",
+    "Python, NumPy, CPU and local CUDA RNG"
+  ]
+}

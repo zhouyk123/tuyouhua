@@ -1,0 +1,85 @@
+{
+  "run": "20261211-114309-568291",
+  "hardware": "2 x NVIDIA L20Z",
+  "based_on": "sub7 local two-GPU port",
+  "validation": {
+    "start_utc": "2026-12-11T03:47:01.918+00:00",
+    "end_utc": "2026-12-11T03:47:41.256+00:00",
+    "step": 820,
+    "val_loss": 3.257886586208242,
+    "wall_clock_seconds": 39.33730838261545,
+    "targets": 10000000,
+    "parameters": 1900048323,
+    "peak_gib": 42.53147077560425,
+    "timeline": {
+      "online_index_init_host_seconds": 0.0007120557129383087,
+      "before_first_step_host": 0.177781131118536,
+      "validation_count_enqueue_at_seconds": 29.467409575358033,
+      "corpus_ready_wait_host_seconds": 2.600252628326416e-06,
+      "count_enqueue_host_seconds": 0.0008477047085762024,
+      "final_step_host": 34.169368114322424,
+      "joint_selector": {
+        "method": "suffix-support-competition-v1",
+        "selector_train_rows": 1572864,
+        "training_holdout_rows": 393216,
+        "training_holdout_nll": [
+          3.3887474853295565,
+          3.3887436862736404,
+          3.3887446402813426
+        ],
+        "shrinkage_grid": [
+          0.0,
+          0.5,
+          1.0
+        ],
+        "selected_scale": 0.5,
+        "adam_steps": 32,
+        "training_query_tables_independent_of_validation": true
+      },
+      "index_and_gate_host": 37.54010742530227,
+      "training_and_validation_preparation_synchronized": 37.54428216256201,
+      "exact_count_gpu_seconds": 0.35372903442382814,
+      "reduce_counts_gpu_seconds": 0.0009010559916496276,
+      "newton_fit_gpu_seconds": 0.1174097900390625,
+      "hidden_gate_fit_gpu_seconds": 0.07653916931152344,
+      "joint_selector_gpu_seconds": 0.048590400695800784,
+      "validation_count_gpu_seconds": 0.6851032104492187
+    }
+  },
+  "verification": {
+    "step": 820,
+    "val_loss": 3.257886914105403,
+    "probability_probe": {
+      "position": 31,
+      "corpus_counts_match": true,
+      "document_probabilities_match": true,
+      "neural_prefix_mass": 1.0000004768371582,
+      "neural_target_loss": 0.4068378806114197,
+      "neural_batched_target_loss": 0.38847070932388306,
+      "mixture_prefix_mass": 1.00000044550011,
+      "mixture_target_loss": 0.6393037270146318,
+      "mixture_batched_target_loss": 0.6212190985679626,
+      "future_perturbation": {
+        "fixed_targets": 32,
+        "changed_future_inputs": 216757,
+        "document_boundaries_preserved": true,
+        "max_hidden_difference": 0.0,
+        "max_neural_nll_difference": 0.0
+      }
+    },
+    "targets": 10000000,
+    "delta": 3.278971609788073e-07,
+    "shard_sha256": "5b95c8e0966f0861685b307b23dc5ae42b228ef74b28cb499784ae021f201640",
+    "generation": "Once upon a time,",
+    "gpu": "NVIDIA L20Z"
+  },
+  "saved_seconds": 75.0012391731143,
+  "speedup": 2.9066184814581777,
+  "improvement_pct": 65.59575993962837,
+  "warmup_seconds": 211.61324835568666,
+  "setup_and_warmup_seconds": 218.12530409358442,
+  "training_source_files_and_config": 82,
+  "submission_sha256": "d5be5d8fa32fd12ce9cb5cf3c5eb9be2101ccff8d39689eac595843c4cfab61b",
+  "dense_and_embedding_parameters": 1900048323,
+  "saved_fit_scalars": 13582
+}
