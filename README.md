@@ -1,5 +1,7 @@
 # tuyouhua
 
+[两卡预训练竞速复盘：从输出层优化到 30.750 秒达标](docs/pretraining-speedrun-retrospective.md)
+
 **双卡 e088** 在 2×L20Z 上训练 710 步，首次验证 loss **3.278784631**，正式用时 **30.750 秒**。[训练日志](e088/reference/training.txt) · [启动与复测](e088/README.md)
 
 **双卡 e078** 在 2×L20Z 上从零训练，第 735 步完成前 10,000,000 个预测目标的验证，loss **3.274925776**，正式用时 **32.076 秒**。[训练日志](e078/reference/training.txt) · [启动与复测](e078/README.md)
