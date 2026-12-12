@@ -2,6 +2,8 @@
 
 [两卡预训练竞速复盘：从输出层优化到 30.750 秒达标](docs/pretraining-speedrun-retrospective.md)
 
+**e101 双卡与四卡迁移** 见 [4×H200 启动说明](e101/README.md)。2×L20Z 实测 [710 步](e101/reference/710/training.txt) 用时 32.039 秒，验证 loss 3.278283。[760 步](e101/reference/760/training.txt) 用时 33.977 秒，验证 loss 3.267232。建议首次上四卡先跑 760 步。
+
 **双卡 e088** 在 2×L20Z 上训练 710 步，首次验证 loss **3.278784631**，正式用时 **30.750 秒**。[训练日志](e088/reference/training.txt) · [启动与复测](e088/README.md)
 
 **双卡 e078** 在 2×L20Z 上从零训练，第 735 步完成前 10,000,000 个预测目标的验证，loss **3.274925776**，正式用时 **32.076 秒**。[训练日志](e078/reference/training.txt) · [启动与复测](e078/README.md)

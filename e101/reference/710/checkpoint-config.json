@@ -1,0 +1,36 @@
+{
+ "step": 710,
+ "total_steps": 710,
+ "val_loss": 3.2782834722049268,
+ "wall_clock_seconds": 32.039092453196645,
+ "world_size": 2,
+ "vocab_size": 50257,
+ "padded_vocab_size": 50304,
+ "model_dim": 512,
+ "mlp_hidden_dim": 1792,
+ "num_layers": 11,
+ "num_heads": 4,
+ "head_dim": 128,
+ "validation_tokens": 10420224,
+ "official_targets": 10000000,
+ "canonical_pair_prior": true,
+ "full_shards": 32,
+ "count_shards": 103,
+ "lower_shards": 12,
+ "build_threads": 16,
+ "ngram_row_layout": "striped-four",
+ "corpus_max_order": 14,
+ "parameters": {
+  "dense": 184577987,
+  "ngram": 1715470336,
+  "total": 1900048323,
+  "ngram_rows": 3350528,
+  "ngram_dim": 512
+ },
+ "env": "WORLD_SIZE=2 HINT_STEPS=180,440,590 AI_BUILD_THREADS=16 NGRAM_ROWS=3350528 NGRAM_DIM=512 COURSE_NGRAM_STRIPED=1 AI_MAX_CORPUS_ORDER=14 NUM_SCHEDULED_ITERATIONS=700 VAL_AT= STOP_AT_TARGET=1 TRAIN_SEED=2 CANON_MASK=1 CPLM=1 STAGE_SHIFT=0 LR_SCALE=1.12 MLP_HIDDEN_DIM=1792 TRAIN_FILES=/prodcpfs/user/zhouyukai/test/tuyouhua/data/fineweb10B-gpt2/fineweb_train_*.bin VAL_FILES=/prodcpfs/user/zhouyukai/test/tuyouhua/data/fineweb10B-gpt2/fineweb_val_000000.bin",
+ "files": {
+  "dense.pt": "0e562de9fca8b8ac5ff2d629fb663008e1d798a029cd2509cb705fc20b27bca9",
+  "ngram-00.pt": "ef4a6b8b342ca563b4c8c1ccbdb1341ca870062d420beed5f6c0219e91cc3d8d",
+  "ngram-01.pt": "be94f2e05770504523706c2a4672f7c74ba2446161c6b66e47359a25d172598c"
+ }
+}
