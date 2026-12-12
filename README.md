@@ -1,5 +1,7 @@
 # tuyouhua
 
+**e108 双卡达标用时 29.352 秒。** 2×L20Z 从零训练 697 步，验证 loss 为 3.278204，独立重载复测为 3.278203。四张 H200 尚未实测。[四卡启动说明](e108/README.md) · [双卡训练日志](e108/reference/697/training.txt) · [e102 至 e108 实验复盘](e108/experiments.md)
+
 [两卡预训练竞速复盘：从输出层优化到 30.750 秒达标](docs/pretraining-speedrun-retrospective.md)
 
 **e101 双卡与四卡迁移** 见 [4×H200 启动说明](e101/README.md)。2×L20Z 实测 [710 步](e101/reference/710/training.txt) 用时 32.039 秒，验证 loss 3.278283。[760 步](e101/reference/760/training.txt) 用时 33.977 秒，验证 loss 3.267232。建议首次上四卡先跑 760 步。

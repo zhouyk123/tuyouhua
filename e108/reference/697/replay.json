@@ -1,0 +1,27 @@
+{
+  "step": 697,
+  "val_loss": 3.2782033595917794,
+  "probability_probe": {
+    "position": 31,
+    "corpus_counts_match": true,
+    "document_probabilities_match": true,
+    "neural_prefix_mass": 0.9999997615814209,
+    "neural_target_loss": 0.5801243185997009,
+    "neural_batched_target_loss": 0.5801241397857666,
+    "mixture_prefix_mass": 1.0000001204247146,
+    "mixture_target_loss": 0.678512358635056,
+    "mixture_batched_target_loss": 0.6785122752189636,
+    "future_perturbation": {
+      "fixed_targets": 32,
+      "changed_future_inputs": 208053,
+      "document_boundaries_preserved": true,
+      "max_hidden_difference": 0.0,
+      "max_neural_nll_difference": 0.0
+    }
+  },
+  "targets": 10000000,
+  "delta": -4.602854457580463e-07,
+  "shard_sha256": "5b95c8e0966f0861685b307b23dc5ae42b228ef74b28cb499784ae021f201640",
+  "generation": "Once upon a time,",
+  "gpu": "NVIDIA L20Z"
+}
