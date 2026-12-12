@@ -1,0 +1,42 @@
+progress:25/710 train_time:2021ms step_avg:80.85ms
+progress:50/710 train_time:2468ms step_avg:49.37ms
+progress:75/710 train_time:2936ms step_avg:39.14ms
+progress:100/710 train_time:3431ms step_avg:34.31ms
+progress:125/710 train_time:3928ms step_avg:31.42ms
+progress:150/710 train_time:4413ms step_avg:29.42ms
+progress:175/710 train_time:4892ms step_avg:27.96ms
+rank=2 index=2 first_step=180 wait=1.6384s
+rank=3 index=2 first_step=180 wait=1.6391s
+rank=1 index=2 first_step=180 wait=1.6384s
+rank=0 index=2 first_step=180 wait=1.7144s
+progress:200/710 train_time:6695ms step_avg:33.47ms
+progress:225/710 train_time:7129ms step_avg:31.68ms
+progress:250/710 train_time:7571ms step_avg:30.28ms
+progress:275/710 train_time:8012ms step_avg:29.14ms
+progress:300/710 train_time:8456ms step_avg:28.19ms
+progress:325/710 train_time:8897ms step_avg:27.37ms
+progress:350/710 train_time:9340ms step_avg:26.69ms
+progress:375/710 train_time:10221ms step_avg:27.26ms
+progress:400/710 train_time:10662ms step_avg:26.65ms
+progress:425/710 train_time:11105ms step_avg:26.13ms
+rank=1 index=6 first_step=440 wait=4.0521s
+rank=3 index=6 first_step=440 wait=4.0524s
+rank=2 index=6 first_step=440 wait=4.0520s
+rank=0 index=6 first_step=440 wait=4.2592s
+progress:450/710 train_time:15738ms step_avg:34.97ms
+progress:475/710 train_time:16172ms step_avg:34.05ms
+progress:500/710 train_time:16630ms step_avg:33.26ms
+progress:525/710 train_time:17088ms step_avg:32.55ms
+progress:550/710 train_time:17544ms step_avg:31.90ms
+progress:575/710 train_time:18001ms step_avg:31.31ms
+rank=1 index=3 first_step=590 wait=2.0605s
+rank=3 index=3 first_step=590 wait=2.0602s
+rank=2 index=3 first_step=590 wait=2.0603s
+rank=0 index=3 first_step=590 wait=2.1206s
+progress:600/710 train_time:20475ms step_avg:34.12ms
+progress:625/710 train_time:20898ms step_avg:33.44ms
+progress:650/710 train_time:21371ms step_avg:32.88ms
+progress:675/710 train_time:21908ms step_avg:32.46ms
+progress:700/710 train_time:22482ms step_avg:32.12ms
+progress:709/710 train_time:22890ms step_avg:32.29ms
+progress:710/710 train_time:22914ms step_avg:32.27ms

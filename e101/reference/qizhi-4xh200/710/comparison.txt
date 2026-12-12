@@ -1,0 +1,4 @@
+recipe differences: {} stream CRC differences: {}
+threads: 16 activation: {'2': {'first_step': 180, 'wait_seconds': 1.7144089508801699}, '6': {'first_step': 440, 'wait_seconds': 4.259201839566231}, '3': {'first_step': 590, 'wait_seconds': 2.1205635108053684}}
+val_loss: 3.278237352920087 delta: -4.6119284839551966e-05 seconds: 24.302555007860065
+train_loss MAE: 0.0027095978873239676
