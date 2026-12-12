@@ -1,0 +1,127 @@
+{
+  "config": {
+    "MODEL_DIM": "512",
+    "MLP_HIDDEN_DIM": "1792",
+    "NGRAM_ROWS": "3350528",
+    "NGRAM_DIM": "512",
+    "COURSE_NGRAM_STRIPED": "1",
+    "COURSE_TRAIN_SAMPLER": "compact-dual",
+    "AI_MAX_CORPUS_ORDER": "14",
+    "LR_SCALE": "1.12",
+    "NUM_SCHEDULED_ITERATIONS": "700",
+    "TRAIN_SEED": "2",
+    "CPLM": "1",
+    "CPLM_EVAL_BLOCK": "8192",
+    "CANON_MASK": "1",
+    "STOP_AT_TARGET": "1",
+    "VAL_AT": "",
+    "STAGE_SHIFT": "0",
+    "AI_FULL_SHARDS": "32",
+    "AI_LOW_SHARDS": "12",
+    "AI_COUNT_SHARDS": "103",
+    "EVAL_CE_SLAB_ROWS": "32768",
+    "AI_SINGLE_EVAL_PULL": "0",
+    "AI_GATHER_EVAL_TABLE": "1",
+    "AI_BUILD_THREADS": "24",
+    "COURSE_RESERVE_PREFIX_TARGETS": "1",
+    "COURSE_CPLM_CE_LUT": "1",
+    "COURSE_ANVIL_FUSED_EQUALIZER": "1",
+    "MLP_CTA_AMAX": "1",
+    "HINT_STEPS": "180,440,590",
+    "TRAIN_FILES": "/inspire/qb-ilm2/project/convex-and-nonlinear-optimization/public/fineweb10B/fineweb_train_*.bin",
+    "VAL_FILES": "/inspire/qb-ilm2/project/convex-and-nonlinear-optimization/public/fineweb10B/fineweb_val_000000.bin",
+    "world_size": 4
+  },
+  "validation": {
+    "start_utc": "2026-12-12T04:40:02.865+00:00",
+    "end_utc": "2026-12-12T04:40:25.379+00:00",
+    "step": 710,
+    "val_loss": 3.279352294501188,
+    "wall_clock_seconds": 22.513438845053315,
+    "targets": 10000000,
+    "parameters": 1900572611,
+    "peak_gib": 27.097152709960938,
+    "timeline": {
+      "online_index_init_host_seconds": 0.27260638400912285,
+      "lexical_variant_count": 14661,
+      "before_first_step_host": 1.4019027389585972,
+      "validation_count_enqueue_at_seconds": 8.489923100918531,
+      "corpus_ready_wait_host_seconds": 7.672235369682312e-06,
+      "count_enqueue_host_seconds": 0.000989031046628952,
+      "final_step_host": 21.124775668606162,
+      "joint_selector": {
+        "method": "suffix-support-competition-v1",
+        "selector_train_rows": 1310720,
+        "training_holdout_rows": 393216,
+        "training_holdout_nll": [
+          3.361567227613618,
+          3.361545517442548,
+          3.3615284104481233
+        ],
+        "shrinkage_grid": [
+          0.0,
+          0.5,
+          1.0
+        ],
+        "selected_scale": 1.0,
+        "adam_steps": 32,
+        "training_query_tables_independent_of_validation": true
+      },
+      "lookup_wait": 9.456649422645569e-06,
+      "training_hints": {
+        "2": {
+          "first_step": 180,
+          "wait_seconds": 1.0123257134109735
+        },
+        "6": {
+          "first_step": 440,
+          "wait_seconds": 3.6961888428777456
+        },
+        "3": {
+          "first_step": 590,
+          "wait_seconds": 1.6960452757775784
+        }
+      },
+      "index_ready": {
+        "3": 18.20867631211877,
+        "2": 5.184199867770076,
+        "6": 13.567559540271759
+      },
+      "index_and_gate_host": 21.566897064447403,
+      "training_and_validation_preparation_synchronized": 21.5718701928854,
+      "exact_count_gpu_seconds": 0.1722694091796875,
+      "reduce_counts_gpu_seconds": 0.000923583984375,
+      "newton_fit_gpu_seconds": 0.05676812744140625,
+      "hidden_gate_fit_gpu_seconds": 0.09384194946289062,
+      "joint_selector_gpu_seconds": 0.04155196762084961,
+      "validation_count_gpu_seconds": 0.37922186279296877
+    }
+  },
+  "replay": {
+    "step": 710,
+    "val_loss": 3.2793516470163584,
+    "probability_probe": {
+      "position": 31,
+      "corpus_counts_match": true,
+      "document_probabilities_match": true,
+      "neural_prefix_mass": 1.0000004768371582,
+      "neural_target_loss": 0.30919724702835083,
+      "neural_batched_target_loss": 0.3091987073421478,
+      "mixture_prefix_mass": 1.0000004989152644,
+      "mixture_target_loss": 0.5276163228434416,
+      "mixture_batched_target_loss": 0.5276362895965576,
+      "future_perturbation": {
+        "fixed_targets": 32,
+        "changed_future_inputs": 216757,
+        "document_boundaries_preserved": true,
+        "max_hidden_difference": 0.0,
+        "max_neural_nll_difference": 0.0
+      }
+    },
+    "targets": 10000000,
+    "delta": -6.474848297521874e-07,
+    "shard_sha256": "5b95c8e0966f0861685b307b23dc5ae42b228ef74b28cb499784ae021f201640",
+    "generation": "Once upon a time,",
+    "gpu": "NVIDIA H200"
+  }
+}

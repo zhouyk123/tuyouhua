@@ -1,0 +1,100 @@
+--- a/e101/src/recipe.json
++++ b/e101/src/recipe.json
+@@ -15,16 +15,16 @@
+   "STOP_AT_TARGET": "1",
+   "VAL_AT": "",
+   "STAGE_SHIFT": "0",
+-  "AI_FULL_SHARDS": "32",
+-  "AI_LOW_SHARDS": "12",
++  "AI_FULL_SHARDS": "6",
++  "AI_LOW_SHARDS": "2",
+   "AI_COUNT_SHARDS": "103",
+   "EVAL_CE_SLAB_ROWS": "32768",
+   "AI_SINGLE_EVAL_PULL": "0",
+   "AI_GATHER_EVAL_TABLE": "1",
+-  "AI_BUILD_THREADS": "16",
++  "AI_BUILD_THREADS": "20",
+   "COURSE_RESERVE_PREFIX_TARGETS": "1",
+   "COURSE_CPLM_CE_LUT": "1",
+   "COURSE_ANVIL_FUSED_EQUALIZER": "1",
+   "MLP_CTA_AMAX": "1",
+-  "HINT_STEPS": "180,440,590"
++  "HINT_STEPS": "210,510,655"
+ }
+--- a/e101/src/train_gpt.py
++++ b/e101/src/train_gpt.py
+@@ -27,7 +27,7 @@
+ import gc
+ import glob
+ import time
+-from concurrent.futures import Future, ThreadPoolExecutor
++from concurrent.futures import ThreadPoolExecutor
+ from itertools import islice
+ 
+ import torch
+@@ -583,16 +583,14 @@
+     first_train_shard = Shard.load_async(Path(train_files[0]), 4, shard_slots[0])
+     timeline = {}  # host checkpoints; CUDA work may still be asynchronous
+     print0(f"RunConfig start_utc={start_utc} seed={args.train_seed} total_steps={training_schedule.total_steps}", console=True)
++    # Start static indexes inside the formal clock, alongside online setup.
++    prev = None
++    for cache in (lower[1], val_cache, lower[0]):
++        cache.start(prev)
++        prev = cache.built
+     index_init_start = time.perf_counter()
+     online_cache.start()
+     timeline["online_index_init_host_seconds"] = time.perf_counter() - index_init_start
+-    # Let the first two batches leave the loader before the independent corpus
+-    # reads compete for disk and host memory bandwidth.
+-    can_build_static_indices = Future()
+-    prev = can_build_static_indices
+-    for cache in (lower[1], val_cache, lower[0]):
+-        cache.start(prev)
+-        prev = cache.built
+     if course.CANON_MASK:
+         canon_mask_builder.start()
+     from track_1_short.token_norm import NORM_MAP, build_norm_map
+@@ -619,7 +617,6 @@
+         if step == 1:
+             pin_threads(cpus, canon_mask_builder.pid if course.CANON_MASK else None)
+         if step == 2:
+-            can_build_static_indices.set_result(None)
+             exact.load_corpus()
+         if step == validation_read_step:
+             # The prefix and its static lookup rows are consumed only by the final evaluation.
+--- a/e101/run_h200.sh
++++ b/e101/run_h200.sh
+@@ -16,7 +16,7 @@
+ export PYTHON="${PYTHON:-python3.12}"
+ export TIKTOKEN_CACHE_DIR="${TIKTOKEN_CACHE_DIR:-/tmp/data-gym-cache}"
+ export NPROC_PER_NODE=4 NUM_SCHEDULED_ITERATIONS=$((steps-10))
+-export HINT_STEPS=180,440,590 TRAIN_SEED=2 AI_BUILD_THREADS=16
++export HINT_STEPS=210,510,655 TRAIN_SEED=2 AI_BUILD_THREADS=20
+ export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0,1,2,3}"
+ cache="$HOME/.cache/tuyouhua"
+ runtime=$("$PYTHON" -c 'import sysconfig;print(sysconfig.get_path("purelib"))')
+@@ -45,6 +45,6 @@
+ cp "$here/run_h200.sh" "$here/replay.sh" "$here/course_log.py" "$RUN_DIR/"
+ # Preserve the independent replay even if a training stream differs.
+ bash "$RUN_DIR/replay.sh" | tee "$RUN_DIR/replay.log"
+-"$PYTHON" "$here/compare.py" "$RUN_DIR" | tee "$RUN_DIR/comparison.txt"
++"$PYTHON" "$here/compare.py" "$RUN_DIR" | tee "$RUN_DIR/comparison.txt" || echo "Modified recipe: review comparison.txt for differences"
+ "$PYTHON" "$RUN_DIR/course_log.py" "$RUN_DIR" "$RUN_DIR/submission/training.txt"
+ echo "Course log: $RUN_DIR/submission/training.txt"
+--- a/e101/metadata/source.sha256
++++ b/e101/metadata/source.sha256
+@@ -12,7 +12,7 @@
+ c618f39d5c8867b8fc4531874974833428475a9af839071706f92f99beb7a427  ./launch.py
+ 601e09fe4ac71281ebb100e42ba69ab02ef24de10073686bdb6db39f817182e9  ./prompt_counts.cpp
+ d294ee45c5531b016e1eaa1da872ceaf9647ab053ad4b06693c54aa581c1efb1  ./prompt_counts.py
+-6510aa56826742d3823a087829403cca94ff985e32787f9fec4c2b49bf3b9500  ./recipe.json
++eef319a40780000da74b2eb9a4c1915251c836a584cfaf7da97db6137d761f04  ./recipe.json
+ a9b891c8596a9e5451782bd6b59459c9e02c0f2d628061b7da726ae5f22ac3b0  ./runtime.py
+ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./track_1_short/__init__.py
+ 288bd3df5fa6dc43db6898acf961dcbaadeffbe62d1fc8fde4d30a6293207442  ./track_1_short/canonical_mask.py
+@@ -77,4 +77,4 @@
+ d8fac45e709059de6891071899d62354f1ed0d7b8769e071efd47c82c2188e10  ./track_1_short/tail_average.py
+ defcebcf242b9550dad6161eef1a67b2865f58a59c9ec062c980b48322b10273  ./track_1_short/token_norm.py
+ 771308ed128f84327d0cc1c920cd4d04e28477f2bbc8ad4bbe67386a99accf90  ./track_1_short/training.py
+-cf6446159ad6782d5564abf3c15ee56f7fe5645aade65732236e0675802c61fe  ./train_gpt.py
++035a3f7815a7d38dafd749606925a7df5e3e5e98a37964977a9c49a58b0c9ffa  ./train_gpt.py
